@@ -41,7 +41,8 @@ public class Patient {
 
     @NotNull(message = "Phone number cannot be null")
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be exactly 10 digits")
-    @Column(nullable = false, length = 10)
+    // Column is wider than 10 so the course sample data fits; new input is still validated.
+    @Column(nullable = false, length = 20)
     private String phone;
 
     @NotNull(message = "Address cannot be null")

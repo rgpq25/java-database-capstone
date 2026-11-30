@@ -26,7 +26,7 @@ Table and column names follow the naming that Spring Data JPA / Hibernate genera
 | specialty | VARCHAR(50)  | NOT NULL                     | e.g. Cardiologist, Dermatologist |
 | email     | VARCHAR(100) | NOT NULL, UNIQUE             | Login identifier; format validated in the app |
 | password  | VARCHAR(255) | NOT NULL                     | Minimum 6 characters before hashing |
-| phone     | VARCHAR(10)  | NOT NULL                     | Exactly 10 digits (validated in the app) |
+| phone     | VARCHAR(20)  | NOT NULL                     | New input must be exactly 10 digits (validated in the app); the column is wider so formatted legacy numbers like `555-101-2020` still fit |
 
 ### Table: doctor_available_times
 
@@ -45,7 +45,7 @@ A doctor has several available time slots. Storing them in their own table, inst
 | name     | VARCHAR(100) | NOT NULL                     | 3–100 characters |
 | email    | VARCHAR(100) | NOT NULL, UNIQUE             | Login identifier; one account per email |
 | password | VARCHAR(255) | NOT NULL                     | Minimum 6 characters before hashing |
-| phone    | VARCHAR(10)  | NOT NULL                     | Exactly 10 digits |
+| phone    | VARCHAR(20)  | NOT NULL                     | New input must be exactly 10 digits; wider column for formatted legacy numbers |
 | address  | VARCHAR(255) | NOT NULL                     | Up to 255 characters |
 
 ### Table: appointment

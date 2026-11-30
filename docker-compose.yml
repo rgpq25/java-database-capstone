@@ -1,0 +1,32 @@
+# Local databases for development: MySQL (relational data) and MongoDB (prescriptions).
+# Start:  docker compose up -d      Stop: docker compose down
+# Passwords default to local-only dev values; override them in a .env file next to this one.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cms-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-cmsdev123}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD:-cmsdev123}"]
+      interval: 5s
+      retries: 20
+
+  mongodb:
+    image: mongo:7.0
+    container_name: cms-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD:-cmsdev123}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mysql-data:
+  mongo-data:

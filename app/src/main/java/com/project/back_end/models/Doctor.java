@@ -50,7 +50,8 @@ public class Doctor {
 
     @NotNull(message = "Phone number cannot be null")
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be exactly 10 digits")
-    @Column(nullable = false, length = 10)
+    // Column is wider than 10 so the course sample data ("555-101-2020") fits; new input is still validated.
+    @Column(nullable = false, length = 20)
     private String phone;
 
     // Each slot is a string such as "09:00-10:00", stored one per row in doctor_available_times.
