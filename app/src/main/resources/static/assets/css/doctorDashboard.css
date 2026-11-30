@@ -97,7 +97,7 @@ tbody tr:hover {
 }
 
 /* Small screens: scroll the table sideways instead of squeezing it */
-@media (max-width: 700px) {
+@media (width <= 700px) {
   table {
     display: block;
     overflow-x: auto;

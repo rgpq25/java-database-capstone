@@ -1,0 +1,19 @@
+{
+  "name": "smart-clinic-frontend-lint",
+  "private": true,
+  "description": "Lint tooling for the Smart Clinic frontend (HTML, CSS, JavaScript). Used locally and by GitHub Actions.",
+  "scripts": {
+    "lint:html": "htmlhint \"app/src/main/resources/static/**/*.html\" \"app/src/main/resources/templates/**/*.html\"",
+    "lint:css": "stylelint \"app/src/main/resources/static/assets/css/**/*.css\"",
+    "lint:js": "eslint app/src/main/resources/static/js",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "eslint": "9.17.0",
+    "globals": "15.14.0",
+    "htmlhint": "1.1.4",
+    "stylelint": "16.12.0",
+    "stylelint-config-standard": "36.0.1"
+  }
+}

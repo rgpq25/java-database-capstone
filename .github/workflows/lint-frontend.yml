@@ -1,0 +1,36 @@
+# Lints the frontend (HTML, CSS, JavaScript) on every push and pull request.
+# Tool versions and rules come from package.json, .htmlhintrc, .stylelintrc.json and eslint.config.mjs,
+# so "npm run lint" locally runs exactly the same checks.
+name: Frontend Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install lint tools
+        run: npm ci
+
+      - name: Lint HTML (HTMLHint)
+        run: npm run lint:html
+
+      - name: Lint CSS (Stylelint)
+        run: npm run lint:css
+
+      - name: Lint JavaScript (ESLint)
+        run: npm run lint:js

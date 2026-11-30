@@ -1,0 +1,33 @@
+# Docker checks on every push and pull request:
+#   1. Hadolint lints app/Dockerfile for best practices.
+#   2. The image is built to make sure the Dockerfile actually works.
+name: Docker Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-dockerfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Lint Dockerfile (Hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: app/Dockerfile
+
+  build-image:
+    runs-on: ubuntu-latest
+    needs: lint-dockerfile
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t smart-clinic-app:ci ./app

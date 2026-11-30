@@ -5,7 +5,7 @@
     margin: 10px auto;
     padding: 30px;
     border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
     animation: fadeIn 0.5s ease-in-out;
   }
 
@@ -39,7 +39,7 @@
     font-size: 15px;
     outline: none;
     transition: 0.3s;
-    font-family: "Verdana";
+    font-family: Verdana, sans-serif;
   }
 
   input:focus, textarea:focus {
@@ -51,6 +51,7 @@
   #patientName{
     background-color: #bdbcbc80;
   }
+
   .btn-primary {
     background-color: #047857;
     color: #fff;
@@ -84,6 +85,13 @@
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }

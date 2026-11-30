@@ -9,7 +9,7 @@
 html,
 body {
   height: 100%;
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
 }
 
 .wrapper {
@@ -23,7 +23,7 @@ h2 {
   margin-bottom: 50px;
   color: #003e3e;
   font-weight: bold;
-  font-family: 'Alegreya', 'Roboto', sans-serif;
+  font-family: Alegreya, Roboto, sans-serif;
 }
 
 /* Centered content over the clinic background image */
@@ -68,7 +68,7 @@ button:hover {
   background-color: #003e3e;
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   h2 {
     font-size: 34px;
   }
