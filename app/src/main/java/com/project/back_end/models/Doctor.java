@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -55,7 +56,9 @@ public class Doctor {
     private String phone;
 
     // Each slot is a string such as "09:00-10:00", stored one per row in doctor_available_times.
-    @ElementCollection
+    // EAGER: the slots are always shown with the doctor, and with open-in-view=false a lazy list
+    // could not be loaded later while the doctor is turned into JSON.
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<String> availableTimes = new ArrayList<>();
 
     public Doctor() {

@@ -56,7 +56,7 @@ A doctor has several available time slots. Storing them in their own table, inst
 | doctor_id        | BIGINT    | NOT NULL, FOREIGN KEY → doctor(id)           | Many appointments belong to one doctor |
 | patient_id       | BIGINT    | NOT NULL, FOREIGN KEY → patient(id)          | Many appointments belong to one patient |
 | appointment_time | DATETIME  | NOT NULL                                     | Start time; each appointment lasts 1 hour, so the end time is calculated, not stored |
-| status           | INT       | NOT NULL, DEFAULT 0, CHECK (status IN (0, 1, 2)) | 0 = Scheduled, 1 = Completed, 2 = Cancelled |
+| status           | INT       | NOT NULL, DEFAULT 0, CHECK (status IN (0, 1, 2)) | 0 = Scheduled, 1 = Completed (set when the doctor writes the prescription), 2 = reserved for Cancelled |
 
 Additional constraint: `UNIQUE (doctor_id, appointment_time)` so a doctor can't be double-booked for the same slot.
 
@@ -74,7 +74,7 @@ Additional constraint: `UNIQUE (doctor_id, appointment_time)` so a doctor can't 
 - **Passwords:** stored as hashes in `VARCHAR(255)`, and hidden from JSON responses with `@JsonProperty(access = WRITE_ONLY)`.
 - **Overlapping appointments:** not allowed. The `UNIQUE (doctor_id, appointment_time)` constraint blocks two bookings for the same doctor and slot, and the service layer also checks that the time is one of the doctor's available slots.
 - **Doctor availability:** each doctor has their own time slots in `doctor_available_times`, because working hours differ between doctors.
-- **Appointment history:** past appointments are kept, not deleted. Cancelling an appointment sets `status = 2` instead of removing the row, so the patient's history and any linked prescription stay valid.
+- **Appointment history:** completed appointments (and their prescriptions) are kept. Only a *scheduled* appointment can be cancelled, and cancelling deletes the row: keeping it with `status = 2` would leave the `UNIQUE (doctor_id, appointment_time)` slot taken, so nobody else could book that time. Status 2 stays reserved in case cancelled bookings need to be kept later (that would need the unique constraint to ignore cancelled rows).
 - **Prescriptions and appointments:** a prescription is always tied to a specific appointment (`appointmentId` is required), because a doctor writes it during or after a visit.
 - **Status as INT:** keeps the column compact and makes it easy to add more states later.
 

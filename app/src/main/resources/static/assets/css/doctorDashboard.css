@@ -16,10 +16,11 @@ table {
   margin-top: 20px;
 }
 
-/* Header row: teal background with white text so it stays readable over the background image */
+/* Header row: light tint with teal text. The patient record and appointment pages share this file
+   and put the teal .table-header class on their <thead>, so the background must stay light. */
 thead {
-  background-color: #015c5d;
-  color: #fff;
+  background-color: #33333310;
+  color: #015c5d;
 }
 
 td,

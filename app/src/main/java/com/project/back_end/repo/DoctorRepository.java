@@ -22,6 +22,9 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     @Query("SELECT d FROM Doctor d WHERE d.name LIKE CONCAT('%', :name, '%')")
     List<Doctor> findByNameLike(@Param("name") String name);
 
+    /** Doctors whose name contains the given text, ignoring case (used by the search bar). */
+    List<Doctor> findByNameContainingIgnoreCase(String name);
+
     /** Doctors whose name contains the text (any case) and whose specialty matches exactly (any case). */
     List<Doctor> findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase(String name, String specialty);
 
