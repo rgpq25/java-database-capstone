@@ -1,0 +1,11 @@
+# Keep the build context small: only pom.xml and src/ are needed to build the image.
+target/
+.mvn/
+mvnw
+mvnw.cmd
+HELP.md
+*.iml
+.idea/
+.vscode/
+Dockerfile
+.dockerignore

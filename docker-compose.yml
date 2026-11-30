@@ -1,5 +1,9 @@
-# Local databases for development: MySQL (relational data) and MongoDB (prescriptions).
-# Start:  docker compose up -d      Stop: docker compose down
+# Smart Clinic: MySQL (relational data), MongoDB (prescriptions) and the Spring Boot app.
+#
+#   docker compose up -d --build      build the app image and start everything
+#   docker compose up -d mysql mongodb   only the databases (to run the app from your IDE)
+#   docker compose down               stop (data is kept in the named volumes)
+#
 # Passwords default to local-only dev values; override them in a .env file next to this one.
 services:
   mysql:
@@ -7,14 +11,18 @@ services:
     container_name: cms-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-cmsdev123}
+      MYSQL_DATABASE: cms # created automatically the first time the volume is initialized
     ports:
       - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD:-cmsdev123}"]
+      # Ping over TCP (127.0.0.1): during first-time setup MySQL runs a temporary server without
+      # networking, so this only succeeds once the real server (with the root password) is up.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_PASSWORD:-cmsdev123}"]
       interval: 5s
-      retries: 20
+      timeout: 5s
+      retries: 30
 
   mongodb:
     image: mongo:7.0
@@ -26,6 +34,34 @@ services:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: ./app
+    image: smart-clinic-app:latest
+    container_name: cms-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      # Inside the compose network the databases are reached by their service names.
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cmsdev123}
+      MONGODB_HOST: mongodb
+      MONGODB_PASSWORD: ${MONGODB_PASSWORD:-cmsdev123}
+      # JWT_SECRET is deliberately not passed: an empty value would override the default and break
+      # logins. The app then uses the course's development key. For a real deployment add
+      #   JWT_SECRET: ${JWT_SECRET}
+      # here and set a private value of at least 32 characters in .env.
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
 
 volumes:
   mysql-data:
