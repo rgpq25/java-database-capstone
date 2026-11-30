@@ -1,0 +1,76 @@
+# Compiles the Java backend with Maven on every push and pull request, then runs the test suite
+# with MySQL and MongoDB started as service containers (the context-load test needs real databases).
+name: Backend Compile
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+          cache-dependency-path: app/pom.xml
+
+      - name: Compile with Maven
+        run: mvn -B compile
+
+  test:
+    runs-on: ubuntu-latest
+    needs: compile
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: cmsdev123
+          MYSQL_DATABASE: cms
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pcmsdev123"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+      mongodb:
+        image: mongo:7.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: cmsdev123
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+          cache-dependency-path: app/pom.xml
+
+      # application.properties defaults to localhost and the same dev passwords used above.
+      - name: Run tests
+        run: mvn -B test
