@@ -11,6 +11,8 @@ import com.project.back_end.models.Doctor;
 
 /**
  * Data access for doctors. JpaRepository provides save, findById, findAll, delete, etc.
+ * The search queries use LIKE with CONCAT('%', ..., '%') for partial matches, and LOWER(...) on both
+ * sides where the match should ignore upper/lower case.
  */
 @Repository
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
@@ -23,11 +25,17 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     List<Doctor> findByNameLike(@Param("name") String name);
 
     /** Doctors whose name contains the given text, ignoring case (used by the search bar). */
-    List<Doctor> findByNameContainingIgnoreCase(String name);
+    @Query("SELECT d FROM Doctor d WHERE LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%'))")
+    List<Doctor> findByNameContainingIgnoreCase(@Param("name") String name);
 
-    /** Doctors whose name contains the text (any case) and whose specialty matches exactly (any case). */
-    List<Doctor> findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase(String name, String specialty);
+    /** Doctors whose name contains the text and whose specialty matches exactly, both ignoring case. */
+    @Query("SELECT d FROM Doctor d "
+            + "WHERE LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%')) "
+            + "AND LOWER(d.specialty) = LOWER(:specialty)")
+    List<Doctor> findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase(@Param("name") String name,
+            @Param("specialty") String specialty);
 
     /** Doctors with the given specialty, ignoring case. */
-    List<Doctor> findBySpecialtyIgnoreCase(String specialty);
+    @Query("SELECT d FROM Doctor d WHERE LOWER(d.specialty) = LOWER(:specialty)")
+    List<Doctor> findBySpecialtyIgnoreCase(@Param("specialty") String specialty);
 }
